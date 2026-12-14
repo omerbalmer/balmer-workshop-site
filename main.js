@@ -13555,7 +13555,10 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "bw-section-title", children: ttl(t.baTitle) }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "bw-section-sub", children: t.baSub }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "bw-featured-slot", children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "bw-featured-media", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("video", { className: "bw-job-video", src: job_default, poster: job_default2, controls: true, playsInline: true, preload: "metadata", "aria-label": t.baName }),
+              /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "bw-job-wrap", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("video", { className: "bw-job-video", src: job_default, poster: job_default2, controls: true, playsInline: true, preload: "metadata", "aria-label": t.baName }),
+                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "bw-job-cap", dir: "rtl", "aria-live": "off" })
+              ] }),
               /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "bw-featured-text", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("strong", { children: t.baName }),
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("span", { children: t.baNote })
@@ -13701,3 +13704,53 @@ react-router/dist/development/index.mjs:
    * @license MIT
    *)
 */
+
+/* Hebrew captions for the Infiniti job video (3-4 words at a time, timed to the speech) */
+(function () {
+  var CUES = [
+    [0.0, 1.4, "זו דוגמה *מצוינת*"],
+    [1.4, 2.5, "ללקוח שחשב"],
+    [2.5, 4.1, "שחייב *לצבוע* את הרכב"],
+    [4.2, 5.2, "הוא הגיע אלינו"],
+    [5.2, 7.3, "ל*דיטיילינג* פנימי וחיצוני"],
+    [7.4, 8.8, "וכמו שאתם יכולים לראות"],
+    [8.8, 10.0, "זו *התוצאה*"],
+    [10.5, 12.9, "חסכנו לו מעל *7,000 ₪*"],
+    [12.9, 13.8, "בצביעה"],
+    [13.9, 15.5, "והשארנו"],
+    [15.5, 16.5, "את הצבע *המקורי*"],
+    [16.5, 18.3, "ותראו איך זה נראה"],
+    [18.5, 19.85, "תגידו לי אתם"],
+    [19.85, 21.0, "מה *עדיף?*"]
+  ];
+  function render(cap, txt) {
+    cap.textContent = "";
+    var line = document.createElement("span");
+    line.className = "bw-cap-line";
+    txt.split("*").forEach(function (part, i) {
+      if (!part) return;
+      var el = document.createElement("span");
+      if (i % 2) el.className = "bw-cap-hl";
+      el.textContent = part;
+      line.appendChild(el);
+    });
+    cap.appendChild(line);
+  }
+  function update(e) {
+    var v = e.target;
+    if (!v || !v.classList || !v.classList.contains("bw-job-video")) return;
+    var cap = v.nextElementSibling;
+    if (!cap || !cap.classList.contains("bw-job-cap")) return;
+    var t = v.currentTime, txt = "";
+    if (t > 0 && !v.ended) for (var i = 0; i < CUES.length; i++) if (t >= CUES[i][0] && t < CUES[i][1]) { txt = CUES[i][2]; break; }
+    if (cap.getAttribute("data-cue") === txt) return;
+    cap.setAttribute("data-cue", txt);
+    if (txt) render(cap, txt); else cap.textContent = "";
+  }
+  ["timeupdate", "seeked", "ended", "play"].forEach(function (ev) { document.addEventListener(ev, update, true); });
+  // timeupdate fires ~4x/sec; poll faster while playing so short cues land on the word
+  setInterval(function () {
+    var vs = document.querySelectorAll(".bw-job-video");
+    for (var i = 0; i < vs.length; i++) if (!vs[i].paused) update({ target: vs[i] });
+  }, 80);
+})();
