@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>באלמר וורק שופ | סדנת דיטיילינג בשוהם</title>
+<meta name="description" content="סדנת דיטיילינג בשוהם: דיטיילינג פנימי וחיצוני, פוליש מקצועי רב-שלבי וציפוי נאנו קרמי. רכב אחד ביום, תיאום בוואטסאפ 055-978-7020. אורן 4, שוהם.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="באלמר וורק שופ | סדנת דיטיילינג בשוהם">
+<meta property="og:description" content="דיטיילינג פנימי וחיצוני, פוליש מקצועי וציפוי נאנו קרמי. רכב אחד ביום, תיאום בוואטסאפ.">
+<meta property="og:image" content="https://balmerworkshop.co.il/assets/76UQFTIA.jpg">
+<meta property="og:url" content="https://balmerworkshop.co.il/">
+<meta property="og:locale" content="he_IL">
+<link rel="canonical" href="https://balmerworkshop.co.il/">
+<meta name="theme-color" content="#2b2a33">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoWash","name":"Balmer Work Shop - באלמר וורק שופ","url":"https://balmerworkshop.co.il/","telephone":"+972559787020","email":"balmercompany@gmail.com","address":{"@type":"PostalAddress","streetAddress":"אורן 4","addressLocality":"שוהם","addressCountry":"IL"},"sameAs":["https://www.instagram.com/balmer_workshop_/"],"priceRange":"₪₪"}</script>
+<link rel="stylesheet" href="main.css">
+</head><body><div id="root"></div>
+<script>
+{
+  const noop=()=>{};
+  window.instinctFile=Object.freeze({
+    initialRoute:'/',
+    route:noop,
+    asset:v=>v,
+    request:()=>Promise.resolve({status:'unavailable'}),
+    live:Object.freeze({subscribe:()=>noop,hold:noop,reveal:noop})
+  });
+  const media=new WeakMap();
+  const fix=el=>{
+    if(el instanceof HTMLAnchorElement){
+      try{const u=new URL(el.getAttribute('href')||'',location.href);
+        if(u.origin!==location.origin&&['https:','http:','mailto:','tel:'].includes(u.protocol)){el.target='_blank';el.rel='noopener noreferrer';}}catch(e){}
+    }
+    const isMedia=el instanceof HTMLMediaElement||(el instanceof HTMLSourceElement&&el.parentElement instanceof HTMLMediaElement);
+    if(!isMedia)return;
+    const v=el.getAttribute('src');
+    if(!v||v.startsWith('blob:')||v.startsWith('data:')||media.get(el)===v)return;
+    media.set(el,v);
+    fetch(v).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
+      if(media.get(el)!==v)return;
+      el.setAttribute('src',URL.createObjectURL(b));
+      if(el instanceof HTMLSourceElement)el.parentElement.load();
+    }).catch(noop);
+  };
+  const mo=new MutationObserver(cs=>{for(const c of cs){
+    if(c.type==='attributes')fix(c.target);
+    for(const n of c.addedNodes)if(n instanceof Element){fix(n);n.querySelectorAll('a[href],video,audio,source').forEach(fix);}
+  }});
+  mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','href']});
+}
+</script>
+<script src="main.js"></script>
+</body></html>
