@@ -33,22 +33,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     request:()=>Promise.resolve({status:'unavailable'}),
     live:Object.freeze({subscribe:()=>noop,hold:noop,reveal:noop})
   });
-  const media=new WeakMap();
   const fix=el=>{
     if(el instanceof HTMLAnchorElement){
       try{const u=new URL(el.getAttribute('href')||'',location.href);
         if(u.origin!==location.origin&&['https:','http:','mailto:','tel:'].includes(u.protocol)){el.target='_blank';el.rel='noopener noreferrer';}}catch(e){}
     }
-    const isMedia=el instanceof HTMLMediaElement||(el instanceof HTMLSourceElement&&el.parentElement instanceof HTMLMediaElement);
-    if(!isMedia)return;
-    const v=el.getAttribute('src');
-    if(!v||v.startsWith('blob:')||v.startsWith('data:')||media.get(el)===v)return;
-    media.set(el,v);
-    fetch(v).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
-      if(media.get(el)!==v)return;
-      el.setAttribute('src',URL.createObjectURL(b));
-      if(el instanceof HTMLSourceElement)el.parentElement.load();
-    }).catch(noop);
   };
   const mo=new MutationObserver(cs=>{for(const c of cs){
     if(c.type==='attributes')fix(c.target);
