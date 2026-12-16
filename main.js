@@ -13425,7 +13425,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
               /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("p", { className: "bw-hero-sub", children: t.heroSub }),
               /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "bw-hero-actions", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { className: "bw-btn bw-btn-book", to: "/?scroll=book", onClick: go2("book"), children: t.book.cta }),
-                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("a", { className: "bw-hero-more", href: "#services", onClick: go2("services"), children: t.heroMore })
+                /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("a", { className: "bw-hero-more", href: "#expertise", onClick: go2("expertise"), children: t.heroMore })
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "bw-hero-cards", "aria-hidden": "true", children: [
