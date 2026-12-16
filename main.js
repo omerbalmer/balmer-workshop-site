@@ -13398,8 +13398,8 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
         /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("nav", { className: "bw-nav", "aria-label": t.navAria, children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=top", onClick: go2("top"), children: t.nav.home }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=expertise", onClick: go2("expertise"), children: t.nav.services }),
-          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=services", onClick: go2("services"), children: t.nav.packages }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=simple", onClick: go2("simple"), children: t.nav.simple }),
+          /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=services", onClick: go2("services"), children: t.nav.packages }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=process", onClick: go2("process"), children: t.nav.process }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=featured", onClick: go2("featured"), children: t.nav.ba }),
           /* @__PURE__ */ (0, import_jsx_runtime27.jsx)(Link, { to: "/?scroll=about", onClick: go2("about"), children: t.nav.about }),
