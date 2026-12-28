@@ -1,0 +1,36 @@
+/* Opening walk into the workshop, on top of the regular hero. Loaded after main.css. */
+.bw-hero.intro { --bar: 68px; --walk: 120vh; overflow: visible; padding: 0; background: #0b0b12; height: calc(100vh - var(--bar) + var(--walk)); height: calc(100svh - var(--bar) + var(--walk)); }
+.bw-hero.intro::before, .bw-hero.intro::after { display: none; }
+.intro-stage { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); height: calc(100svh - var(--bar)); overflow: hidden; background: #0b0b12; }
+.intro-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(8,8,14,.82) 0, rgba(8,8,14,.55) 34%, rgba(8,8,14,0) 58%); }
+.bw-hero.intro .bw-hero-grid { position: sticky; top: var(--bar); z-index: 2; display: block; height: 0; }
+.bw-hero.intro .bw-hero-cards { display: none; }
+/* The sign and the open door are on the left of the picture, so the text stays on the right in every language */
+.bw-hero.intro .bw-hero-copy { position: absolute; z-index: 3; right: calc(50% - 46vw); top: calc((100svh - var(--bar)) / 2); translate: 0 -50%; width: min(540px, 34vw); text-shadow: 0 1px 18px rgba(0,0,0,.6); }
+.bw-root .bw-hero.intro h1 { font-size: clamp(2.1rem, 4.4vw, 4.4rem); }
+.bw-root[dir=ltr] .bw-hero.intro h1 { font-size: clamp(1.8rem, 3.3vw, 3.3rem); }
+.bw-root[lang=ru] .bw-hero.intro h1 { font-size: clamp(1.6rem, 2.7vw, 2.7rem); }
+@media (min-width: 801px) and (max-height: 700px) { .bw-hero.intro .bw-hero-sub { display: none; } }
+.bw-hero.intro .bw-hero-sub { color: #e6e6ee; font-size: 1.1rem; line-height: 1.65; margin-bottom: 26px; }
+.intro-arrow { position: absolute; left: 50%; bottom: 20px; width: 22px; height: 22px; margin-left: -11px; border: solid #fff; border-width: 0 3px 3px 0; rotate: 45deg; opacity: .85; animation: intro-nod 1.8s ease-in-out infinite; }
+.still .intro-arrow { display: none; }
+@keyframes intro-nod { 50% { translate: 0 8px; } }
+/* A section picked from the menu on an iPhone opens directly under the header, without the walk after it */
+.bw-root[data-solo] .bw-hero.intro { display: none; }
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .bw-hero.intro { --walk: 110vh; }
+  .intro-shade { background: linear-gradient(0deg, rgba(8,8,14,.92) 0, rgba(8,8,14,.72) 24%, rgba(8,8,14,0) 44%); }
+  .bw-hero.intro .bw-hero-copy { right: 18px; left: 18px; width: auto; top: calc(100svh - var(--bar) - 44px); translate: 0 -100%; }
+  .bw-hero.intro .bw-hero-kicker { display: none; }
+  .bw-root .bw-hero.intro h1, .bw-root[dir=ltr] .bw-hero.intro h1 { font-size: clamp(1.75rem, 8.2vw, 2.9rem); margin-bottom: 14px; }
+  .bw-root[lang=ru] .bw-hero.intro h1 { font-size: clamp(1.5rem, 6.8vw, 2.4rem); }
+  .bw-hero.intro .bw-hero-sub, .bw-hero.intro .bw-hero-more { display: none; }
+  .bw-hero.intro .bw-hero-actions { padding-inline-end: 62px; } /* room for the accessibility button */
+  .bw-hero.intro .bw-hero-actions .bw-btn { width: auto; flex: 1; white-space: nowrap; }
+  .bw-root[lang=ru] .bw-hero.intro .bw-btn { font-size: .95rem; padding-inline: 14px; }
+  .intro-arrow { bottom: 14px; width: 16px; height: 16px; margin-left: -8px; }
+}
+.bw-hero.intro.still { --walk: 0px; }
+@media (prefers-reduced-motion: reduce) { .intro-arrow { animation: none; } }
+@media (max-width: 800px) and (max-height: 700px) { .bw-root .bw-hero.intro h1, .bw-root[dir=ltr] .bw-hero.intro h1 { font-size: 6.4vw; } }
