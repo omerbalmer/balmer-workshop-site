@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>באלמר וורק שופ בתלת־ממד</title>
+<meta name="claude:search" content="Trial 3D version of the Balmer Work Shop car detailing website. Scrolling walks the visitor from the street into the workshop, around and inside the car, past every service, price, video and contact detail. Hebrew, English and Russian.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1b22">
+<link rel="preload" href="3d/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="3d/style.css">
+</head>
+<body>
+<a class="skip" href="#expertise"></a>
+<canvas id="view" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="#top"><img src="assets/Q74CHVDQ.png" alt="BALMER WORK SHOP" width="2000" height="553"></a>
+  <nav id="menu"></nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"></div>
+    <a class="btn small" id="cta" href="#book"></a>
+    <button id="burger" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr"></span></button>
+  </div>
+</header>
+<main></main>
+<div id="plan" aria-hidden="true"><svg viewBox="0 0 208 60"><rect class="room" x="3" y="3" width="156" height="54" rx="2"/><path class="door" d="M159 12v36"/><rect class="car" x="74.5" y="23" width="49" height="21" rx="5"/><path class="car2" d="M106 26v15M82 27v13"/><g id="me"><path class="cone" d="M0 0 24-13v26z"/><circle r="4.5"/></g></svg></div>
+<p id="hint" aria-hidden="true"></p>
+<script type="module" src="3d/app.js"></script>
+</body>
+</html>
