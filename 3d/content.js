@@ -159,7 +159,7 @@ export const TEXT = {
     "חוזרים אליכם בוואטסאפ וסוגרים את הפרטים."
    ],
    "cta": "להזמנה בוואטסאפ",
-   "note": "הגה של טסלה, אחרי הכיסוי.",
+   "note": "הגה של טסלה, אחרי הכיסוי",
    "mat": "משולב עור נאפה ואלקנטרה"
   },
   "gift": {
@@ -450,7 +450,7 @@ export const TEXT = {
     "We get back to you on WhatsApp to settle the details."
    ],
    "cta": "Order on WhatsApp",
-   "note": "Tesla steering wheel, after the cover was fitted.",
+   "note": "Tesla steering wheel, after the cover was fitted",
    "mat": "Nappa leather combined with Alcantara"
   },
   "gift": {
@@ -741,7 +741,7 @@ export const TEXT = {
     "Ответим вам в WhatsApp и согласуем детали."
    ],
    "cta": "Заказать в WhatsApp",
-   "note": "Руль Tesla после установки чехла.",
+   "note": "Руль Tesla после установки чехла",
    "mat": "Комбинация кожи наппа и алькантары"
   },
   "gift": {
