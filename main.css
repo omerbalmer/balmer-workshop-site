@@ -7377,6 +7377,7 @@ body:has(> #root > .artifact-card){background:transparent}body:has(> #root > .ar
 .bw-wheel-media{margin:0;text-align:center}
 .bw-wheel-media img{display:block;width:min(100%,440px);height:auto;margin-inline:auto;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .bw-wheel-media figcaption{margin-top:12px;font-size:.85rem;color:#b9b9c6}
+.bw-wheel-media figcaption small{display:block;margin-top:4px;font-size:.8rem}
 .bw-wheel-body h3{margin:0;color:#fff;font-size:clamp(1.4rem,2.6vw,2rem);font-weight:800;line-height:1.2}
 .bw-wheel-price{width:fit-content;margin:14px 0 24px;font-size:clamp(2.6rem,5vw,3.6rem);font-weight:800;line-height:1;color:#ffb020}
 .bw-wheel-steps{list-style:none;counter-reset:wheel;display:grid;gap:14px;margin:0 0 30px;padding:0}
