@@ -73,7 +73,14 @@
     if (header && window.ResizeObserver) new ResizeObserver(size).observe(header);
     pick(); size();
   }
+  // The car model's licence asks for a credit. Remove this line together with the model, once a real video replaces it.
+  const credit = () => { const f = document.querySelector('.bw-footer'); if (!f || f.querySelector('.intro-credit')) return; const d = document.createElement('p'); d.className = 'intro-credit'; d.dir = 'ltr'; d.innerHTML = '3D car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick, © Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified'; f.append(d); };
+  // On an iPhone the menu puts the chosen section first and returns to the top, but main.js scrolls the window while the page scrolls inside #root
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.addEventListener('click', e => {
+    const box = document.getElementById('root');
+    if (box && e.target.closest && e.target.closest('.bw-root a[href*="scroll="], .bw-hero-more')) setTimeout(() => { box.scrollTop = 0; }, 60);
+  }, true);
   // The regular site draws itself with React; add the walk whenever its hero appears
-  const look = () => { const h = document.querySelector('.bw-hero'); if (h && !h.classList.contains('intro')) build(h); };
+  const look = () => { const h = document.querySelector('.bw-hero'); if (h && !h.classList.contains('intro')) build(h); credit(); };
   new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); look();
 })();

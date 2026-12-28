@@ -34,3 +34,5 @@
 .bw-hero.intro.still { --walk: 0px; }
 @media (prefers-reduced-motion: reduce) { .intro-arrow { animation: none; } }
 @media (max-width: 800px) and (max-height: 700px) { .bw-root .bw-hero.intro h1, .bw-root[dir=ltr] .bw-hero.intro h1 { font-size: 6.4vw; } }
+.intro-credit { margin: 14px 0 0; text-align: center; font-size: .72rem; color: #a9a9b4; }
+.intro-credit a { color: inherit; }
