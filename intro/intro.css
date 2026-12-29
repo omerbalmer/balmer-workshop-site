@@ -2,7 +2,10 @@
 .bw-hero.intro { --bar: 68px; --walk: 120vh; overflow: visible; padding: 0; background: #0b0b12; height: calc(100vh - var(--bar) + var(--walk)); height: calc(100svh - var(--bar) + var(--walk)); }
 .bw-hero.intro::before, .bw-hero.intro::after { display: none; }
 .intro-stage { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); height: calc(100svh - var(--bar)); overflow: hidden; background: #0b0b12; }
-.intro-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-stage canvas { position: absolute; top: 0; left: 0; display: block; will-change: transform; }
+.intro-shade, .intro-arrow, .bw-hero.intro .bw-hero-copy { will-change: opacity; }
+/* Blurring the film behind the header again for every picture is slow */
+.bw-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: #34353c; }
 .intro-shade { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(8,8,14,.82) 0, rgba(8,8,14,.55) 34%, rgba(8,8,14,0) 58%); }
 .bw-hero.intro .bw-hero-grid { position: sticky; top: var(--bar); z-index: 2; display: block; height: 0; }
 .bw-hero.intro .bw-hero-cards { display: none; }

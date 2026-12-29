@@ -2,7 +2,7 @@
 // The film is plain pictures: intro/wide/000.webp… for computers, intro/tall/000.webp… for phones, and poster.webp in each.
 // To use a real video of the workshop instead, run intro/from-video.sh; nothing here has to change.
 (() => {
-  const base = document.currentScript.src.replace(/[^/]*$/, ''), FRAMES = 72;
+  const base = document.currentScript.src.replace(/[^/]*$/, ''), FRAMES = 72, KEEP = 12, FRONT = 12, BACK = 4;
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)'), tall = matchMedia('(max-width:800px),(max-aspect-ratio:1/1)');
   const net = navigator.connection, saver = net && (net.saveData || /2g/.test(net.effectiveType || ''));
   const clamp = x => Math.min(1, Math.max(0, x));
@@ -13,63 +13,81 @@
     stage.innerHTML = '<canvas></canvas><div class="intro-shade"></div><i class="intro-arrow"></i>';
     hero.append(stage); hero.classList.add('intro');
     const [canvas, shade, arrow] = stage.children, g = canvas.getContext('2d', { alpha: false });
-    let set = '', poster = null, frames = [], ready = [], p = -1, drawn = -1, running = false, run = 0;
     const still = () => !!(saver || calm.matches || root.hasAttribute('data-a11y-motion'));
+    let set = '', files = [], open = [], busy = 0, run = 0, first = null;   // files: downloaded pictures, open: pictures decoded and ready to draw
+    let W = 0, H = 0, room = 1, bar = 0, cut = [0, 0], pos = 0, last = 0, on = false, shown = '', dir = 1;
 
     function pick() {
       const next = tall.matches ? 'tall' : 'wide';
       if (next === set) return;
-      set = next; poster = null; frames = []; ready = []; drawn = -1;
-      // The first picture comes in a sharper version, before everything else
-      const first = new Image(), here = set; first.fetchPriority = 'high';
-      first.onload = () => { if (here === set) { poster = first; drawn = -1; wake(); } }; first.src = `${base + set}/poster.webp`;
+      open.forEach(b => b && b.close()); set = next; files = []; open = []; first = null; shown = ''; busy = 0;
+      const mine = ++run, im = new Image(); im.fetchPriority = 'high';
+      im.onload = () => { if (mine === run) { first = im; canvas.width = im.naturalWidth; canvas.height = im.naturalHeight; shown = ''; size(); } };
+      im.src = `${base + set}/poster.webp`;
       if (!still()) load();
     }
-    // Spread the first pictures over the whole walk, then fill the gaps, so an early scroll already works
+    // Download spread over the whole walk first, then fill the gaps, so an early scroll already works
     function load() {
-      const mine = ++run, order = [FRAMES - 1];
-      for (const s of [12, 6, 3, 1]) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i);
-      const one = () => {
-        if (mine !== run || !order.length) return;
-        const i = order.shift(), im = frames[i] = new Image(); im.decoding = 'async';
-        im.onload = () => { if (mine !== run) return; ready[i] = true; drawn = -1; wake(); one(); }; im.onerror = one;
-        im.src = `${base + set}/${String(i).padStart(3, '0')}.webp`;
+      const mine = run, order = [FRAMES - 1]; files.length = FRAMES;
+      for (const s of [KEEP, 4, 2, 1]) for (let i = 0; i < FRAMES; i += s) if (!order.includes(i)) order.push(i);
+      const one = async () => {
+        while (mine === run && order.length) {
+          const i = order.shift();
+          try { const r = await fetch(`${base + set}/${String(i).padStart(3, '0')}.webp`); if (r.ok) { const b = await r.blob(); if (mine === run) { files[i] = b; ahead(); } } } catch { /* a missing picture is skipped */ }
+        }
       };
-      const go = () => { for (let k = 0; k < 5; k++) one(); };
+      const go = () => { for (let k = 0; k < 6; k++) one(); };
       document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
     }
+    // Pictures are decoded in the background just ahead of the scroll, never while drawing. A few stay open for quick jumps.
+    function ahead() {
+      const f = Math.round(pos), near = i => { const d = (i - f) * dir; return d >= -BACK && d <= FRONT; }, mine = run;
+      for (let i = 0; i < FRAMES; i++) if (open[i] && !near(i) && i % KEEP && i !== FRAMES - 1) { open[i].close(); open[i] = null; }
+      const next = i => { if (busy >= 4 || i < 0 || i >= FRAMES || !files[i] || open[i] || files[i].busy) return; const b = files[i]; b.busy = true; busy++; createImageBitmap(b).then(m => { b.busy = false; if (mine !== run) return m.close(); busy--; open[i] = m; wake(); ahead(); }, () => { if (mine === run) { busy--; files[i] = null; } }); };
+      for (let d = 0; d <= FRONT; d++) { next(f + d * dir); if (d <= BACK) next(f - d * dir); }
+      for (let i = 0; i < FRAMES; i += KEEP) next(i); next(FRAMES - 1);
+    }
+    // Measured once per resize: drawing itself never asks the browser for the layout
     function size() {
-      if (header) hero.style.setProperty('--bar', header.offsetHeight + 'px');
-      hero.classList.toggle('still', still());
-      const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(stage.clientWidth * r), h = Math.round(stage.clientHeight * r);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawn = -1; }
+      bar = header ? header.offsetHeight : 0; hero.style.setProperty('--bar', bar + 'px'); hero.classList.toggle('still', still());
+      const w = stage.clientWidth, h = stage.clientHeight; room = Math.max(1, hero.offsetHeight - h);
+      const k = Math.max(w / canvas.width, h / canvas.height); W = canvas.width * k; H = canvas.height * k;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; canvas.style.left = (w - W) / 2 + 'px';
+      // What to cut when the window is lower than the picture: keep the sign at the start and the car at the end
+      cut = set === 'tall' ? [Math.min(H - h, H * 0.17), Math.min(H - h, H * 0.17)] : [0, (H - h) / 2];
       wake();
     }
-    function paint(f) {
-      const want = Math.round(f); let i = -1;
-      for (let d = 0; d < FRAMES && i < 0; d++) i = ready[want - d] ? want - d : ready[want + d] ? want + d : -1;
-      if (poster && (i < 0 || !want)) i = 0;
-      if (i < 0 || i === drawn) return;
-      const im = !i && poster || frames[i], W = canvas.width, H = canvas.height, k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-      // What to cut when the window is lower than the picture: keep the sign at the start and the car at the end
-      const cut = set === 'tall' ? Math.min(h - H, h * 0.17) : (h - H) * 0.5 * i / (FRAMES - 1);
-      g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, -cut, w, h); drawn = i;
+    function paint() {
+      const a = Math.floor(pos), mix = pos - a, A = !a && first && mix < 0.02 ? first : open[a], B = open[a + 1];
+      if (A) {
+        const two = mix > 0.02 && B, key = a + (two ? '+' + mix.toFixed(2) : A === first ? 'p' : '');
+        if (key === shown) return; shown = key;
+        g.globalAlpha = 1; g.drawImage(A, 0, 0, canvas.width, canvas.height);
+        if (two) { g.globalAlpha = mix; g.drawImage(B, 0, 0, canvas.width, canvas.height); }
+        return;
+      }
+      let i = -1; for (let d = 0; d < FRAMES && i < 0; d++) i = open[a - d] ? a - d : open[a + d] ? a + d : -1;
+      const im = i < 0 ? first : open[i]; if (!im || shown === 'n' + i) return; shown = 'n' + i;
+      g.globalAlpha = 1; g.drawImage(im, 0, 0, canvas.width, canvas.height);
     }
-    function step() {
-      const room = hero.offsetHeight - stage.offsetHeight, bar = parseFloat(getComputedStyle(stage).top) || 0;
-      const goal = still() || room < 2 ? 0 : clamp((bar - hero.getBoundingClientRect().top) / room);
-      p = p < 0 || Math.abs(goal - p) < 0.0008 ? goal : p + (goal - p) * 0.22;
-      paint(clamp(p / 0.96) * (FRAMES - 1));
+    function step(now) {
+      const dt = Math.min(50, now - last || 16); last = now;
+      // Rest only on whole pictures; between them two neighbours are blended
+      const p = still() ? 0 : clamp((bar - hero.getBoundingClientRect().top) / room), goal = Math.round(clamp(p / 0.96) * (FRAMES - 1)), old = Math.round(pos);
+      if (goal !== pos) dir = goal > pos ? 1 : -1;
+      pos = Math.abs(goal - pos) < 0.03 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt / 95));
+      if (Math.round(pos) !== old) ahead();
+      paint(); canvas.style.transform = `translate3d(0,${-(cut[0] + (cut[1] - cut[0]) * pos / (FRAMES - 1))}px,0)`;
       const o = 1 - clamp((p - 0.05) / 0.2);
-      copy.style.opacity = o; copy.style.visibility = o ? '' : 'hidden'; shade.style.opacity = o; arrow.style.opacity = o * 0.85;
-      if (p !== goal) requestAnimationFrame(step); else running = false;
+      if (copy.style.opacity !== String(o)) { copy.style.opacity = o; copy.style.visibility = o ? '' : 'hidden'; shade.style.opacity = o; arrow.style.opacity = o * 0.85; }
+      if (pos !== goal) requestAnimationFrame(step); else on = false;
     }
-    function wake() { if (!running) { running = true; requestAnimationFrame(step); } }
-    const again = () => { pick(); size(); if (!still() && !frames.length) load(); };
+    function wake() { if (!on) { on = true; last = performance.now(); requestAnimationFrame(step); } }
+    const again = () => { pick(); size(); if (!still() && !files.length) load(); };
 
     addEventListener('scroll', wake, { passive: true, capture: true }); // the page scrolls inside #root
-    addEventListener('resize', again);
-    calm.addEventListener('change', again); new MutationObserver(again).observe(root, { attributes: true, attributeFilter: ['data-a11y-motion'] });
+    addEventListener('resize', again); calm.addEventListener('change', again);
+    new MutationObserver(again).observe(root, { attributes: true, attributeFilter: ['data-a11y-motion'] });
     if (header && window.ResizeObserver) new ResizeObserver(size).observe(header);
     pick(); size();
   }
