@@ -2,7 +2,7 @@
 // The film is plain pictures: intro/wide/000.webp… for computers, intro/tall/000.webp… for phones, and poster.webp in each.
 // To use a real video of the workshop instead, run intro/from-video.sh; nothing here has to change.
 (() => {
-  const base = document.currentScript.src.replace(/[^/]*$/, ''), FRAMES = 72, KEEP = 12, FRONT = 12, BACK = 4;
+  const base = document.currentScript.src.replace(/[^/]*$/, ''), FRAMES = 96, KEEP = 12, FRONT = 12, BACK = 4;
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)'), tall = matchMedia('(max-width:800px),(max-aspect-ratio:1/1)');
   const net = navigator.connection, saver = net && (net.saveData || /2g/.test(net.effectiveType || ''));
   const clamp = x => Math.min(1, Math.max(0, x));
@@ -92,7 +92,7 @@
     pick(); size();
   }
   // The car model's licence asks for a credit. Remove this line together with the model, once a real video replaces it.
-  const credit = () => { const f = document.querySelector('.bw-footer'); if (!f || f.querySelector('.intro-credit')) return; const d = document.createElement('p'); d.className = 'intro-credit'; d.dir = 'ltr'; d.innerHTML = '3D car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick, © Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified'; f.append(d); };
+  const credit = () => { const f = document.querySelector('.bw-footer'); if (!f || f.querySelector('.intro-credit')) return; const d = document.createElement('p'); d.className = 'intro-credit'; d.dir = 'ltr'; d.innerHTML = '3D car: <a href="https://sketchfab.com/3d-models/dbc39a3eb046493fbaedba80b06ba30d">2018 Porsche 911 GT3 RS Weissach</a> by GT500Kicks!, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified'; f.append(d); };
   // On an iPhone the menu puts the chosen section first and returns to the top, but main.js scrolls the window while the page scrolls inside #root
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.addEventListener('click', e => {
     const box = document.getElementById('root');
