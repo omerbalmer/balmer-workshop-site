@@ -186,12 +186,57 @@ export async function createWorld(cv, { phone, assets }) {
   pb.cyl(dark, 0, 0.12, 0, 0.045, 0.12, 'y', 24, 0.052).box(dark, -0.13, 0.17, 0, 0.36, 0.075, 0.08, 0.034).cyl(violet, -0.05, 0.17, 0, 0.0415, 0.03, 'x', 24).cyl(dark, 0.02, 0.17, 0.1, 0.018, 0.16, 'z', 14).cyl(dark, -0.36, 0.17, 0, 0.007, 0.14, 'x', 8); pb.build(pol);
   pol.add(spin); scene.add(pol);
 
-  // Water beads on the coated hood
-  const N = phone ? 260 : 520, beads = new T.InstancedMesh(new T.SphereGeometry(1, 14, 8, 0, 7, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a323c, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.4 }), N);
-  const spots = [], o = new T.Object3D();
-  for (let i = 0; i < N; i++) spots.push([0.95 + rnd() * 0.95, (rnd() - 0.5) * 1.05, 0.004 + Math.pow(rnd(), 3) * 0.017]);
-  beads.position.copy(car.position); scene.add(beads);
-  let beadsAt = -1; const setBeads = v => { if (Math.abs(v - beadsAt) < 0.004) return; beadsAt = v; beads.visible = v > 0.01; if (v > 0.01) spots.forEach(([x, z, r], i) => { const k = T.MathUtils.clamp(v * 1.6 - (i / N) * 0.6, 0, 1); o.position.set(x, hoodY(x, z) - 0.0005, z); o.scale.set(r * k, r * 0.62 * k, r * k); o.updateMatrix(); beads.setMatrixAt(i, o.matrix); }); beads.instanceMatrix.needsUpdate = true; };
+  // Water on the coated hood: beads that stand still, and drops that run down the slope and pick up the beads in their way
+  const N = phone ? 340 : 680, RUN = phone ? 16 : 26, water = new T.Group(); water.position.copy(car.position); scene.add(water);
+  const wet = new T.MeshStandardMaterial({ color: 0x3c4652, roughness: 0.02, metalness: 0, transparent: true, envMapIntensity: 2.6 });
+  wet.onBeforeCompile = s => {
+    // Clear in the middle, bright at the rim, with light gathered on the side away from the lamps
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float nv = saturate(dot(normal, normalize(vViewPosition))), rim = pow(1.-nv, 2.2);
+vec3 sunV = normalize((viewMatrix*vec4(.35,1.,-.45,0.)).xyz); float caustic = smoothstep(.35,-.35,dot(normal,sunV)) * .8 + smoothstep(.55,.15,dot(normal,sunV)) * .22;
+outgoingLight += vec3(.72,.82,.95)*(rim*.38+caustic*.5) + vec3(1.)*smoothstep(.985,.996,dot(reflect(-normalize(vViewPosition),normal),sunV))*2.;
+diffuseColor.a = clamp(.1+rim*.75+caustic*.5+dot(outgoingLight,vec3(.2)), 0., .96);
+#include <opaque_fragment>`);
+  };
+  const cap = new T.SphereGeometry(1, phone ? 12 : 16, phone ? 7 : 9, 0, 7, 0, Math.PI * 0.6), tear = new T.SphereGeometry(1, 24, 12, 0, 7, 0, Math.PI * 0.6), tp = tear.attributes.position;
+  // A running drop is round in front (+x) and drawn out behind
+  for (let i = 0; i < tp.count; i++) { const x = tp.getX(i); if (x < 0) { tp.setX(i, x * 1.7); tp.setZ(i, tp.getZ(i) * (1 + x * 0.36)); tp.setY(i, tp.getY(i) * (1 + x * 0.42)); } }
+  tear.computeVertexNormals();
+  const beads = new T.InstancedMesh(cap, wet, N), drops = new T.InstancedMesh(tear, wet, RUN); beads.frustumCulled = drops.frustumCulled = false; water.add(beads, drops);
+  const o = new T.Object3D(), tilt = new T.Quaternion(), turn = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), nrm = new T.Vector3(), E = 0.02;
+  const slope = (x, z) => [(hoodY(x + E, z) - hoodY(x - E, z)) / (2 * E), (hoodY(x, z + E) - hoodY(x, z - E)) / (2 * E)];
+  // Only where the metal is smooth: not over the vents, the lamps or the edges
+  const bend = (x, z, u, v) => Math.abs(hoodY(x + u, z + v) + hoodY(x - u, z - v) - 2 * hoodY(x, z));
+  const flat = (x, z) => { const [a, b] = slope(x, z); if (!(x > 0.86 && x < 1.98 && Math.abs(z) < 0.74 && hoodY(x, z) > 0.55 && Math.abs(a) < 0.75 && Math.abs(b) < 0.7)) return false; for (const k of [0.02, 0.036, 0.054]) if (Math.max(bend(x, z, k, 0), bend(x, z, 0, k), bend(x, z, k * 0.7, k * 0.7), bend(x, z, k * 0.7, -k * 0.7)) > 0.0035 + k * 0.07) return false; return true; };
+  const place = (mesh, i, x, z, r, long, dir) => {
+    const [a, b] = slope(x, z); tilt.setFromUnitVectors(UP, nrm.set(-a, 1, -b).normalize()); turn.setFromAxisAngle(UP, dir);
+    o.quaternion.multiplyQuaternions(tilt, turn); o.position.set(x, hoodY(x, z) + r * 0.2, z); o.scale.set(r * long, r * 0.72, r); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
+  };
+  const spots = []; for (let t = 0; t < 40000 && spots.length < N; t++) { const x = 0.88 + rnd() * 1.1, z = (rnd() - 0.5) * 1.46, r = 0.0045 + Math.pow(rnd(), 2.6) * 0.0165; if (flat(x, z) && !spots.some(s => Math.hypot(s.x - x, s.z - z) < (s.r + r) * 1.08)) spots.push({ x, z, r, grow: 1, wait: 0 }); }
+  const runs = Array.from({ length: RUN }, () => ({ wait: 0, on: false }));
+  const begin = d => { for (let t = 0; t < 30; t++) { const x = 0.88 + rnd() * 0.45, z = (rnd() - 0.5) * 1.3; if (flat(x, z)) return Object.assign(d, { x, z, r: 0.011 + rnd() * 0.007, v: 0, dir: 0, size: 0, on: true, ph: rnd() * 9, end: false }); } };
+  runs.forEach((d, i) => { begin(d); if (d.on) { const go = rnd() * 0.75; for (let k = 0; k < go; k += 0.02) if (flat(d.x + 0.02, d.z)) d.x += 0.02; d.size = 1; } });
+  let wetAt = -1, clock = 0;
+  const setBeads = (v, time) => {
+    water.visible = v > 0.01; if (!water.visible) { wetAt = v; return; }
+    const near = camera.position.distanceTo(car.position) < 4.5, dt = near ? Math.min(0.05, Math.max(0, time - clock)) : 0; clock = time;
+    if (!dt && Math.abs(v - wetAt) < 0.004) return; wetAt = v;
+    runs.forEach((d, i) => {
+      if (!d.on) { d.wait -= dt; if (d.wait <= 0) begin(d); if (!d.on) { o.scale.setScalar(0); o.position.set(0, 0, 0); o.updateMatrix(); drops.setMatrixAt(i, o.matrix); return; } }
+      // Drops hesitate, then slip: the speed follows the slope and a slow rhythm of its own
+      const [a, b] = slope(d.x, d.z), beat = Math.max(0, Math.sin(time * 0.9 + d.ph) + 0.55), pull = (0.05 - a * 0.55) * beat * (d.r / 0.014);
+      d.v += (pull - d.v) * Math.min(1, dt * 3.5);
+      const side = T.MathUtils.clamp(-b * 0.6, -0.5, 0.5) + Math.sin(d.x * 21 + d.ph) * 0.16; d.dir += (side - d.dir) * Math.min(1, dt * 4);
+      const nx = d.x + Math.cos(d.dir) * d.v * dt, nz = d.z + Math.sin(d.dir) * d.v * dt;
+      if (!d.end && flat(nx, nz)) { d.x = nx; d.z = nz; } else d.end = true;
+      d.size = d.end ? d.size - dt * 2.5 : Math.min(1, d.size + dt * 1.6);
+      if (d.size <= 0) { d.on = false; d.size = 0; d.wait = rnd() * 1.6; }
+      for (const s of spots) if (s.grow > 0.3 && Math.abs(s.x - d.x) < 0.04 && Math.hypot(s.x - d.x, s.z - d.z) < (d.r + s.r) * 0.9) { s.grow = 0; s.wait = 1.2 + rnd() * 3.5; d.r = Math.min(0.026, Math.cbrt(d.r ** 3 + s.r ** 3 * 0.5)); d.v += 0.03; }
+      place(drops, i, d.x, d.z, d.r * d.size * v, 1 + Math.min(0.7, d.v * 3), -d.dir);
+    });
+    spots.forEach((s, i) => { if (s.grow < 1) { if (s.wait > 0) s.wait -= dt; else s.grow = Math.min(1, s.grow + dt * 0.45); } const size = s.r * s.grow * T.MathUtils.clamp(v * 1.6 - (i / N) * 0.6, 0, 1); if (size !== s.shown) { s.shown = size; place(beads, i, s.x, s.z, size, 1, 0); } });
+    for (let i = spots.length; i < N; i++) { o.scale.setScalar(0); o.updateMatrix(); beads.setMatrixAt(i, o.matrix); }
+    beads.instanceMatrix.needsUpdate = drops.instanceMatrix.needsUpdate = true;
+  };
 
   // Every frame gets the blended state of the two nearest stations.
   const headOn = new T.Color(0xffffff).multiplyScalar(1.6), headOff = new T.Color(0x9aa0a8), ambient = scene.children.find(c => c.isHemisphereLight);
@@ -200,7 +245,7 @@ export async function createWorld(cv, { phone, assets }) {
   function apply(s, time) {
     paint.uRear.value.set(s.dirtR, s.glossR); paint.uFront.value.set(s.dirtF, s.glossF); paint.uEdge.value = s.edge;
     paint.uLine.value = Math.min(1, Math.abs(s.glossF - s.glossR) * 2 + Math.abs(s.dirtF - s.dirtR) * 2);
-    setBeads(s.beads);
+    setBeads(s.beads, time);
     pol.visible = s.pol > 0.01; if (pol.visible) { const lx = 1.42 + Math.sin(time * 0.8) * 0.1, lz = -0.05 + Math.sin(time * 1.3) * 0.26; pol.position.set(CAR.x + lx, hoodY(lx, lz) + 0.004 + (1 - s.pol) * 1.4, CAR.z + lz); pol.rotation.set(0, 0.35 + Math.sin(time * 0.9) * 0.15, -0.33); spin.rotation.y = time * 22; }
     ribbon.visible = s.ribbon > 0.01; ribbon.position.y = (1 - s.ribbon) * 1.2; ribbon.scale.setScalar(1);
     M.head.color.copy(headOff).lerp(headOn, s.head); flares.forEach(f => { f.visible = s.head > 0.02 && camera.position.x > CAR.x + 2.5; f.lookAt(camera.position); }); flare.opacity = s.head * 0.55;

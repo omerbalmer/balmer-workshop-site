@@ -192,7 +192,7 @@ async function start() {
     if (trip) { const f = clamp((now - trip.t0) / trip.ms); scrollTo(0, mix(trip.from, trip.to, f < 0.5 ? 2 * f * f : 1 - 2 * (1 - f) ** 2)); if (f >= 1) trip = null; }
     const goal = where(), ease = calm.matches ? 1 : 1 - Math.exp(-dt / 90), old = p;
     p = Math.abs(goal - p) < 0.0004 ? goal : mix(p, goal, ease); px = mix(px, mx, ease * 0.4); py = mix(py, my, ease * 0.4);
-    const drift = Math.abs(px - mx) + Math.abs(py - my) > 0.002, spin = rest[Math.round(p)].st.pol > 0 && !calm.matches && !document.hidden, moving = p !== old || drift || spin;
+    const drift = Math.abs(px - mx) + Math.abs(py - my) > 0.002, here = rest[Math.round(p)], spin = (here.st.pol > 0 || here.r.id === 'nano') && !calm.matches && !document.hidden, moving = p !== old || drift || spin;
     if (!(busy || moving || world.dirty)) return;
     busy = false; pose(p, now / 1000); renderer.render(scene, camera);
     if (Math.round(p) !== active) enter(Math.round(p));
