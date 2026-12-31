@@ -92,3 +92,5 @@ h1,html[dir=ltr] h1{font-size:clamp(32px,10.2vw,46px)}h2{font-size:25px;margin-b
 .about p{font-size:14.5px;line-height:1.45;margin-top:7px}.gifts{gap:6px;margin:10px 0 8px}.gifts a{min-height:44px;padding:6px 14px}.contacts{gap:7px;margin:9px 0}.contacts a{padding:8px 11px}.contacts b{font-size:13.5px}.contacts small{font-size:12.5px}.step h3{font-size:20px}.step{margin-bottom:6px}
 #hint{bottom:12px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#hint::after{animation:none}#view{transition:none}}
+
+.credit { font-size: 11px; opacity: .6; margin-top: 6px; }

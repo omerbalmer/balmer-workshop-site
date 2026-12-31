@@ -1,7 +1,7 @@
 // The workshop itself: 15.6 x 5.4 m, 4 m high, laid out like Omer's floor plan.
 // x runs from the back wall (0) to the entrance (L). z runs from the long wall (0) to the glass front (D).
 import * as T from './three.js';
-import { Batch, buildCar } from './car.js';
+import { Batch, loadCar } from './car.js';
 
 const L = 15.6, D = 5.4, H = 4;
 export const CAR = { x: 9.6, z: 3.05 };
@@ -58,14 +58,15 @@ const glow = (inner, size = 128) => texture(canvas(size, size, (g, w) => { const
 // What the paint reflects: a dim room with bright strip lights, a window side and a warm floor.
 function reflections(renderer) {
   const s = new T.Scene(), b = (c, x, y, z, w, h, d, k = 1) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); s.add(m); };
-  b(0x2c2b2d, 0, 2.6, 0, 16, 5.2, 9); b(0x7d5f42, 0, 0.02, 0, 15.9, 0.04, 8.9); b(0x85827c, 0, 2.2, -4.4, 15.8, 3.6, 0.1); b(0x565f86, 0, 2, 4.4, 15.8, 3.6, 0.1); b(0xd88a55, 0, 1.0, 4.3, 15.8, 0.35, 0.1, 1.1);
+  b(0x454447, 0, 2.6, 0, 16, 5.2, 9); b(0x7d5f42, 0, 0.02, 0, 15.9, 0.04, 8.9); b(0x85827c, 0, 2.2, -4.4, 15.8, 3.6, 0.1); b(0x565f86, 0, 2, 4.4, 15.8, 3.6, 0.1); b(0xd88a55, 0, 1.0, 4.3, 15.8, 0.35, 0.1, 1.1);
   for (let i = -5; i <= 5; i++) b(0x0a0a0c, i * 1.4, 2, 4.25, 0.12, 3.8, 0.1);
   for (const z of [-1.7, 1.7]) for (const x of [-5, -1.7, 1.7, 5]) b(0xfff4e4, x, 4.6, z, 2.3, 0.05, 0.22, 13);
   b(0xcfcbc3, -7.92, 2.2, 0, 0.1, 3.2, 8, 0.9); b(0xffffff, 7.8, 2.4, 0, 0.1, 2.2, 3.4, 1.6); b(0xa45ee5, -7.8, 2.6, 1.2, 0.1, 0.5, 2.6, 3); b(0xff6a2a, -7.8, 1.2, -2, 0.1, 0.3, 2, 3);
   const p = new T.PMREMGenerator(renderer), e = p.fromScene(s, 0.012).texture; p.dispose(); return e;
 }
 
-export function createWorld(cv, { phone, assets }) {
+export async function createWorld(cv, { phone, assets }) {
+  const loaded = loadCar(); loaded.catch(() => {});
   const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -82,7 +83,7 @@ export function createWorld(cv, { phone, assets }) {
   const sun = new T.DirectionalLight(0xfff0dc, 1.7); sun.position.set(CAR.x + 1.2, 9, 3.6); sun.target.position.set(CAR.x - 1, 0, 2.6); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 1024 : 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -9.5, right: 7, top: 4.5, bottom: -4.5, near: 1, far: 12 });
-  const cabin = new T.PointLight(0xffd9ae, 0, 3.2, 1.6); cabin.position.set(CAR.x - 0.35, 1.72, CAR.z); scene.add(cabin);
+  const cabin = new T.PointLight(0xffd9ae, 0, 3.2, 1.6); cabin.position.set(CAR.x - 0.1, 1.12, CAR.z); scene.add(cabin);
 
   // Shell
   const ft = floorTexture(Math.min(8, renderer.capabilities.getMaxAnisotropy())); ft.repeat.set(13, 9);
@@ -176,8 +177,8 @@ export function createWorld(cv, { phone, assets }) {
   b.build(scene); out.build(scene, false); lit.build(scene, false);
 
   // Car
-  const { car, M, ribbon, paint } = buildCar(); car.position.set(CAR.x, 0, CAR.z); scene.add(car);
-  plane(new T.MeshBasicMaterial({ map: texture(canvas(256, 128, (g, w, h) => { g.filter = 'blur(9px)'; g.fillStyle = 'rgba(10,6,3,.85)'; g.fillRect(24, 22, w - 48, h - 44); })), transparent: true, depthWrite: false }), 5.9, 3.0, CAR.x, 0.012, CAR.z, -Math.PI / 2);
+  const { car, M, ribbon, paint, hoodY } = await loaded; car.position.set(CAR.x, 0, CAR.z); scene.add(car);
+  plane(new T.MeshBasicMaterial({ map: texture(canvas(256, 128, (g, w, h) => { g.filter = 'blur(9px)'; g.fillStyle = 'rgba(10,6,3,.85)'; g.fillRect(24, 22, w - 48, h - 44); })), transparent: true, depthWrite: false }), 5.5, 2.75, CAR.x, 0.012, CAR.z, -Math.PI / 2);
 
   // Polisher on the hood
   const pol = new T.Group(), pb = new Batch(), spin = new T.Group(), sb = new Batch();
@@ -187,23 +188,23 @@ export function createWorld(cv, { phone, assets }) {
 
   // Water beads on the coated hood
   const N = phone ? 260 : 520, beads = new T.InstancedMesh(new T.SphereGeometry(1, 14, 8, 0, 7, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a323c, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.5, envMapIntensity: 2.4 }), N);
-  const spots = [], o = new T.Object3D(), hoodY = (x, z) => { const t = (x + 0.71 - 1.62) / 1.42, q = Math.abs(z) / 0.93, ss = T.MathUtils.smoothstep; return 1.312 - 0.135 * t + 0.055 * (1 - ss(q, 0.55, 0.72)) * ss(t, -0.2, 0.25) * (1 - ss(t, 0.8, 1.02)) + 0.03 * (1 - q * q) - 0.05 * ss(t, 0.93, 1); };
-  for (let i = 0; i < N; i++) spots.push([1.02 + rnd() * 1.16, (rnd() - 0.5) * 1.7, 0.004 + Math.pow(rnd(), 3) * 0.017]);
+  const spots = [], o = new T.Object3D();
+  for (let i = 0; i < N; i++) spots.push([0.95 + rnd() * 0.95, (rnd() - 0.5) * 1.05, 0.004 + Math.pow(rnd(), 3) * 0.017]);
   beads.position.copy(car.position); scene.add(beads);
   let beadsAt = -1; const setBeads = v => { if (Math.abs(v - beadsAt) < 0.004) return; beadsAt = v; beads.visible = v > 0.01; if (v > 0.01) spots.forEach(([x, z, r], i) => { const k = T.MathUtils.clamp(v * 1.6 - (i / N) * 0.6, 0, 1); o.position.set(x, hoodY(x, z) - 0.0005, z); o.scale.set(r * k, r * 0.62 * k, r * k); o.updateMatrix(); beads.setMatrixAt(i, o.matrix); }); beads.instanceMatrix.needsUpdate = true; };
 
   // Every frame gets the blended state of the two nearest stations.
   const headOn = new T.Color(0xffffff).multiplyScalar(1.6), headOff = new T.Color(0x9aa0a8), ambient = scene.children.find(c => c.isHemisphereLight);
-  const flare = new T.MeshBasicMaterial({ map: glow('rgba(255,246,230,.9)'), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
-  const flares = [-0.71, 0.71].map(z => plane(flare, 0.95, 0.5, CAR.x + 2.46, 1.065, CAR.z + z, 0, Math.PI / 2));
+  const flare = new T.MeshBasicMaterial({ map: glow('rgba(255,246,230,.9)'), transparent: true, blending: T.AdditiveBlending, depthWrite: false, depthTest: false });
+  const flares = [-0.7, 0.7].map(z => plane(flare, 0.55, 0.5, CAR.x + 1.72, 0.68, CAR.z + z, 0, Math.PI / 2));
   function apply(s, time) {
     paint.uRear.value.set(s.dirtR, s.glossR); paint.uFront.value.set(s.dirtF, s.glossF); paint.uEdge.value = s.edge;
     paint.uLine.value = Math.min(1, Math.abs(s.glossF - s.glossR) * 2 + Math.abs(s.dirtF - s.dirtR) * 2);
     setBeads(s.beads);
-    pol.visible = s.pol > 0.01; if (pol.visible) { const lx = 1.5 + Math.sin(time * 0.8) * 0.1, lz = -0.1 + Math.sin(time * 1.3) * 0.32; pol.position.set(CAR.x + lx, hoodY(lx, lz) + 0.004 + (1 - s.pol) * 1.4, CAR.z + lz); pol.rotation.set(0, 0.35 + Math.sin(time * 0.9) * 0.15, -0.07); spin.rotation.y = time * 22; }
+    pol.visible = s.pol > 0.01; if (pol.visible) { const lx = 1.42 + Math.sin(time * 0.8) * 0.1, lz = -0.05 + Math.sin(time * 1.3) * 0.26; pol.position.set(CAR.x + lx, hoodY(lx, lz) + 0.004 + (1 - s.pol) * 1.4, CAR.z + lz); pol.rotation.set(0, 0.35 + Math.sin(time * 0.9) * 0.15, -0.33); spin.rotation.y = time * 22; }
     ribbon.visible = s.ribbon > 0.01; ribbon.position.y = (1 - s.ribbon) * 1.2; ribbon.scale.setScalar(1);
-    M.head.color.copy(headOff).lerp(headOn, s.head); flares.forEach(f => { f.visible = s.head > 0.02; }); flare.opacity = s.head * 0.7;
-    cabin.intensity = s.cabin * 5; ambient.intensity = 1.9 * s.room; sun.intensity = 1.7 * s.room; scene.environmentIntensity = 0.55 + 0.5 * s.room;
+    M.head.color.copy(headOff).lerp(headOn, s.head); flares.forEach(f => { f.visible = s.head > 0.02 && camera.position.x > CAR.x + 2.5; f.lookAt(camera.position); }); flare.opacity = s.head * 0.55;
+    cabin.intensity = s.cabin * 1.5; ambient.intensity = 1.9 * s.room; sun.intensity = 1.7 * s.room; scene.environmentIntensity = 0.55 + 0.5 * s.room;
   }
   renderer.compile(scene, camera); renderer.shadowMap.needsUpdate = true;
   return { renderer, scene, camera, apply, get dirty() { const c = changed; changed = false; return c; } };

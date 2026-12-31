@@ -28,7 +28,7 @@ const PANELS = {
   'gift-vouchers': t => `<div class="card"><h2>${t.gift.title}</h2><p class="lead">${t.gift.body}</p><div class="gifts">${j([...t.services.map(s => s.name), j(t.premium.name)].map((n, i) => `<a href="${t.giftLinks[i]}" target="_blank" rel="noopener">${n}<span>${t.gift.cta}</span></a>`))}</div><p class="note">${t.gift.validity}</p></div>`,
   about: t => `<div class="card about"><h2>${t.aboutTitle}</h2>${j(t.intro.map(p => `<p>${p}</p>`))}</div>`,
   book: t => `<div class="card"><h2>${j(t.book.title)}</h2><p class="lead">${t.book.sub}</p><p style="margin:12px 0 18px">${t.book.cardText}</p>${wa(t.wa, t.book.wa)}</div>`,
-  contact: t => `<div class="card"><h2>${j(t.contactTitle)}</h2><div class="contacts">${j(t.contacts.map((c, i) => `<a href="${i ? HREF[i] : t.wa}" ${/^(tel|mail)/.test(HREF[i]) ? '' : 'target="_blank" rel="noopener"'}><small>${c.name} · ${c.hint}</small><b><bdi>${(c.value || VALUE[i]).replace('@g', '<wbr>@g')}</bdi></b></a>`))}</div><p class="note">${t.hours[0]}<span dir="ltr">09:00-18:00</span></p><p class="note">${t.footer}<a href="https://www.balmerautogroup.co.il" target="_blank" rel="noopener" dir="ltr">balmerautogroup.co.il</a></p></div>`
+  contact: t => `<div class="card"><h2>${j(t.contactTitle)}</h2><div class="contacts">${j(t.contacts.map((c, i) => `<a href="${i ? HREF[i] : t.wa}" ${/^(tel|mail)/.test(HREF[i]) ? '' : 'target="_blank" rel="noopener"'}><small>${c.name} · ${c.hint}</small><b><bdi>${(c.value || VALUE[i]).replace('@g', '<wbr>@g')}</bdi></b></a>`))}</div><p class="note">${t.hours[0]}<span dir="ltr">09:00-18:00</span></p><p class="note">${t.footer}<a href="https://www.balmerautogroup.co.il" target="_blank" rel="noopener" dir="ltr">balmerautogroup.co.il</a></p><p class="note credit" dir="ltr">3D car: <a href="https://sketchfab.com/3d-models/dbc39a3eb046493fbaedba80b06ba30d" target="_blank" rel="noopener">2018 Porsche 911 GT3 RS Weissach</a> by GT500Kicks!, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified</p></div>`
 };
 const stepPanel = i => t => `<div class="card">${i ? '' : `<h2>${j(t.processTitle)}</h2>`}<div class="step"><b>${i + 1}</b><h3>${t.steps[i].t}</h3></div><p class="lead">${t.steps[i].d}</p><div class="dots">${j(t.steps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`))}</div></div>`;
 
@@ -38,25 +38,25 @@ const stepPanel = i => t => `<div class="card">${i ? '' : `<h2>${j(t.processTitl
 const CLEAN = { dirtR: 0, glossR: 1, dirtF: 0, glossF: 1, edge: 0, beads: 0, pol: 0, ribbon: 0, head: 0, cabin: 0.15, room: 1 };
 const S = [
   { id: 'top', nav: 'home', cam: [22.6, 1.7, 3.2], at: [15.6, 2.25, 2.7], fov: 44, w: 620, s: { head: 1 }, m: { cam: [25.6, 1.6, 2.9], fov: 56, at: [15.6, 2.5, 2.7] } },
-  { id: 'expertise', nav: 'services', cam: [14.9, 1.65, 1.35], at: [10.4, 1.0, 2.75], fov: 56, w: 540, s: { head: 0.6 }, m: { cam: [15.4, 1.75, 2.0], fov: 62 } },
+  { id: 'expertise', nav: 'services', cam: [14.3, 1.45, 1.35], at: [10.4, 0.85, 2.75], fov: 56, w: 540, s: { head: 0.6 }, m: { cam: [15.4, 1.75, 2.0], fov: 62 } },
   { id: 'simple', nav: 'simple', cam: [14.2, 1.55, 3.9], at: [13.0, 1.5, 0], fov: 55, w: 560, s: {}, m: { at: [13.4, 1.5, 0], fov: 62 } },
-  { id: 'services', nav: 'packages', cam: [8.72, 1.62, 3.05], at: [10.05, 1.12, 2.9], via: [9.1, 1.75, -0.9], fov: 70, w: 560, s: { cabin: 1, room: 0.8 }, m: { fov: 80, cam: [8.5, 1.66, 3.05] } },
-  { id: 'exterior', cam: [13.1, 0.95, 0.75], at: [10.9, 0.8, 2.3], via: [9.3, 1.75, -0.6], fov: 52, w: 500, s: { dirtR: 0.95, glossR: 0.35, dirtF: 0, glossF: 0.75, edge: 1.15 }, m: { fov: 64, cam: [13.3, 1.1, 0.7] } },
-  { id: 'polish', cam: [12.75, 2.0, 1.5], at: [11.1, 1.2, 3.0], fov: 50, w: 500, s: { glossR: 0.1, glossF: 1, edge: 1.42, pol: 1 }, m: { fov: 58, cam: [13, 2.1, 1.5] } },
-  { id: 'nano', cam: [12.65, 1.72, 3.75], at: [11.2, 1.2, 2.95], fov: 44, w: 500, s: { beads: 1 }, m: { fov: 52 } },
-  { id: 'ultimate', cam: [14.7, 1.15, 4.75], at: [10.2, 0.95, 2.85], fov: 46, w: 520, s: { head: 1, room: 0.55 }, m: { fov: 60, cam: [15.2, 1.2, 4.5] } },
-  { id: 'process', nav: 'process', cam: [14.0, 1.75, 0.8], at: [10.4, 0.95, 2.8], fov: 52, w: 480, s: { dirtR: 1, glossR: 0.2, dirtF: 0.1, glossF: 0.4, edge: 1.0 }, m: { fov: 62, cam: [14.6, 1.8, 1.0] } },
-  { id: 'step-2', cam: [11.6, 1.75, 0.5], at: [9.7, 1.0, 2.5], fov: 62, w: 440, s: { dirtR: 0.45, glossR: 0.3, dirtF: 0, glossF: 0.45, edge: 0.2 }, m: { fov: 72 } },
-  { id: 'step-3', cam: [6.0, 1.75, 0.75], at: [8.8, 1.0, 2.8], via: [8.6, 1.8, 0.2], fov: 58, w: 440, s: { glossR: 0, glossF: 1, edge: -1.15 }, m: { fov: 66, cam: [5.5, 1.8, 0.9] } },
-  { id: 'step-4', cam: [4.9, 1.7, 3.9], at: [8.6, 1.05, 3.0], fov: 50, w: 440, s: { glossR: 0.8, glossF: 0.95, edge: -3 }, m: { fov: 60 } },
-  { id: 'step-5', cam: [10.6, 1.75, 9.0], at: [9.7, 1.0, 3.0], via: [4.2, 2.0, 8.0], fov: 46, w: 440, s: { beads: 1, head: 0.4 }, m: { fov: 62, cam: [12.6, 1.7, 9.2] } },
-  { id: 'step-6', cam: [10.12, 1.6, 3.3], at: [8.9, 1.12, 2.95], via: [10.6, 1.65, 6.2], fov: 68, w: 480, s: { cabin: 1.2, room: 0.85 }, m: { fov: 78 } },
+  { id: 'services', nav: 'packages', cam: [9.12, 1.05, 3.0], at: [10.2, 0.72, 2.9], via: [9.1, 1.75, -0.9], fov: 70, w: 560, s: { cabin: 1, room: 0.8 }, m: { fov: 80, cam: [9.08, 1.06, 3.0] } },
+  { id: 'exterior', cam: [13.1, 0.95, 0.75], at: [10.9, 0.62, 2.3], via: [9.3, 1.75, -0.6], fov: 52, w: 500, s: { dirtR: 0.95, glossR: 0.35, dirtF: 0, glossF: 0.75, edge: 1.15 }, m: { fov: 64, cam: [13.3, 1.1, 0.7] } },
+  { id: 'polish', cam: [12.6, 1.65, 1.6], at: [11.0, 0.78, 3.0], fov: 50, w: 500, s: { glossR: 0.1, glossF: 1, edge: 1.42, pol: 1 }, m: { fov: 58, cam: [12.9, 1.8, 1.6] } },
+  { id: 'nano', cam: [12.3, 1.35, 3.7], at: [11.0, 0.74, 2.95], fov: 44, w: 500, s: { beads: 1 }, m: { fov: 52 } },
+  { id: 'ultimate', cam: [14.0, 0.95, 4.6], at: [10.2, 0.72, 2.85], fov: 46, w: 520, s: { head: 1, room: 0.55 }, m: { fov: 60, cam: [14.7, 1.0, 4.4] } },
+  { id: 'process', nav: 'process', cam: [13.6, 1.5, 0.85], at: [10.4, 0.72, 2.8], fov: 52, w: 480, s: { dirtR: 1, glossR: 0.2, dirtF: 0.1, glossF: 0.4, edge: 1.0 }, m: { fov: 62, cam: [14.6, 1.8, 1.0] } },
+  { id: 'step-2', cam: [11.6, 1.75, 0.5], at: [9.7, 0.7, 2.5], fov: 62, w: 440, s: { dirtR: 0.45, glossR: 0.3, dirtF: 0, glossF: 0.45, edge: 0.2 }, m: { fov: 72 } },
+  { id: 'step-3', cam: [6.0, 1.75, 0.75], at: [8.8, 0.75, 2.8], via: [8.6, 1.8, 0.2], fov: 58, w: 440, s: { glossR: 0, glossF: 1, edge: -1.15 }, m: { fov: 66, cam: [5.5, 1.8, 0.9] } },
+  { id: 'step-4', cam: [4.9, 1.7, 3.9], at: [8.6, 0.8, 3.0], fov: 50, w: 440, s: { glossR: 0.8, glossF: 0.95, edge: -3 }, m: { fov: 60 } },
+  { id: 'step-5', cam: [10.6, 1.75, 9.0], at: [9.7, 0.75, 3.0], via: [4.2, 2.0, 8.0], fov: 46, w: 440, s: { beads: 1, head: 0.4 }, m: { fov: 62, cam: [12.6, 1.7, 9.2] } },
+  { id: 'step-6', cam: [9.14, 1.0, 2.68], at: [10.0, 0.74, 2.82], via: [10.6, 1.65, 6.2], fov: 68, w: 480, s: { cabin: 1.2, room: 0.85 }, m: { fov: 78 } },
   { id: 'featured', nav: 'ba', cam: [6.2, 1.65, 3.1], at: [0, 1.95, 2.75], via: [8.6, 2.0, 7.2], fov: 48, w: 560, s: {}, m: { fov: 58 } },
   { id: 'gallery', cam: [4.7, 1.6, 4.3], at: [4.3, 1.75, 0], fov: 58, w: 1000, low: 1, s: {}, m: { fov: 64, at: [3.6, 1.7, 0], cam: [3.9, 1.6, 4.4] } },
-  { id: 'wheel-covers', nav: 'wheel', cam: [9.28, 1.5, 2.7], at: [9.98, 1.13, 2.64], via: [8.9, 1.7, -0.9], fov: 58, w: 580, s: { cabin: 1.2, room: 0.85 }, m: { fov: 66, cam: [9.24, 1.5, 2.63] } },
-  { id: 'gift-vouchers', cam: [14.3, 1.95, 1.2], at: [9.9, 1.15, 2.95], via: [9.5, 1.8, -1.2], fov: 48, w: 480, s: { ribbon: 1, head: 0.5 }, m: { fov: 60, cam: [14.9, 2.1, 1.6] } },
+  { id: 'wheel-covers', nav: 'wheel', cam: [9.3, 0.99, 2.74], at: [9.83, 0.75, 2.71], via: [8.9, 1.7, -0.9], fov: 58, w: 580, s: { cabin: 1.2, room: 0.85 }, m: { fov: 66, cam: [9.24, 1.0, 2.71] } },
+  { id: 'gift-vouchers', cam: [14.3, 1.95, 1.2], at: [9.9, 0.85, 2.95], via: [9.5, 1.8, -1.2], fov: 48, w: 480, s: { ribbon: 1, head: 0.5 }, m: { fov: 60, cam: [14.9, 2.1, 1.6] } },
   { id: 'about', nav: 'about', cam: [0.6, 2.55, 4.7], at: [9, 0.9, 1.9], via: [7.6, 2.6, -0.9], fov: 60, w: 520, s: { head: 0.5 }, m: { fov: 70 } },
-  { id: 'book', cam: [14.9, 1.6, 4.4], at: [10.2, 1.05, 2.9], via: [8, 2.6, -0.6], fov: 50, w: 480, s: { head: 1 }, m: { fov: 62, cam: [15.4, 1.6, 4.2] } },
+  { id: 'book', cam: [14.9, 1.6, 4.4], at: [10.2, 0.75, 2.9], via: [8, 2.6, -0.6], fov: 50, w: 480, s: { head: 1 }, m: { fov: 62, cam: [15.4, 1.6, 4.2] } },
   { id: 'contact', nav: 'contact', cam: [23.5, 1.75, 4.6], at: [15.6, 2.4, 2.7], fov: 44, w: 520, s: { head: 1 }, m: { cam: [26, 1.7, 3.6], fov: 56, at: [15.6, 2.5, 2.7] } }
 ];
 S.forEach((s, i) => { if (/^(process|step)/.test(s.id)) PANELS[s.id] = stepPanel(i - 8); });
@@ -105,7 +105,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = x => { 
 async function start() {
   if (new URLSearchParams(location.search).has('flat')) return;
   let world, T;
-  try { const w = await import('./world.js'); T = await import('./three.js'); world = w.createWorld($('#view'), { phone: phone(), assets: A }); } catch (err) { console.warn('3D is not available, showing the plain page', err); return; }
+  try { const w = await import('./world.js'); T = await import('./three.js'); world = await w.createWorld($('#view'), { phone: phone(), assets: A }); } catch (err) { console.warn('3D is not available, showing the plain page', err); return; }
   const { camera, renderer, scene } = world;
   root.classList.add('gl'); stage.append(...panels);
 
