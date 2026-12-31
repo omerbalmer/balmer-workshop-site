@@ -1,5 +1,5 @@
 // The car: a real 3D model of a 911 GT3 RS, made light for the browser.
-// "2018 Porsche 911 GT3 RS Weissach" by GT500Kicks!, CC BY 4.0, modified (web/export.py in the film sources makes porsche.bin).
+// "2018 Porsche 911 GT3 RS Weissach" by GT500Kicks!, CC BY 4.0, modified (web/export.py in the film sources makes porsche.json).
 // Local axes: +x is the front of the car, +y is up, +z is the passenger side.
 import * as T from './three.js';
 
@@ -82,9 +82,10 @@ if (abs(a-.12)<.012 || abs(a-3.02)<.012) diffuseColor.rgb = vec3(.06,.11,.5);`);
 }
 
 export async function loadCar() {
-  const base = new URL('.', import.meta.url).href, r = await fetch(base + 'porsche.bin');
+  const base = new URL('.', import.meta.url).href, r = await fetch(base + 'porsche.json');
   if (!r.ok) throw new Error('car model: ' + r.status);
-  const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n;
+  const text = atob(await r.json()), bytes = new Uint8Array(text.length); for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  const buf = bytes.buffer, n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), at = 4 + n;
   const car = new T.Group(), paint = U(), loader = new T.TextureLoader();
   const std = (color, roughness = 0.6, metalness = 0, o = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...o });
   const clear = (color, opacity, o = {}) => std(color, 0.03, 0, { transparent: true, opacity, depthWrite: false, envMapIntensity: 1.5, ...o });
